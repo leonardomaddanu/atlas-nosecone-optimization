@@ -1,6 +1,6 @@
 # Von Kármán nose cone length optimization
 
-**Leonardo Maddanu and Filippo Aprili** · Aurora Rocketry · ATLAS 2026–2027
+**Leonardo Maddanu** · Aurora Rocketry · ATLAS 2026–2027
 
 [Research report (PDF)](docs/nosecone-optimization.pdf) · [Case data](data/cases.csv) · [Drag histories](data/drag-history.csv) · [OpenFOAM inputs](cases/) · [Reproduction guide](#reproduction-guide)
 
