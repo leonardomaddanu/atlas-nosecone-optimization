@@ -1,0 +1,62 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2606                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           volVectorField;
+    object          U;
+}
+
+dimensions      [ 0 1 -1 0 0 0 0 ];
+
+internalField   uniform ( 170.14 0 0 );
+
+boundaryField
+{
+    nosecone
+    {
+        type            noSlip;
+    }
+    body
+    {
+        type            noSlip;
+    }
+    base
+    {
+        type            noSlip;
+    }
+    inlet
+    {
+        type            freestreamVelocity;
+        freestreamValue uniform ( 170.14 0 0 );
+        value           uniform ( 170.14 0 0 );
+    }
+    farfield
+    {
+        type            slip;
+    }
+    outlet
+    {
+        type            inletOutlet;
+        inletValue      uniform ( 170.14 0 0 );
+        value           uniform ( 170.14 0 0 );
+    }
+    wedgeFront
+    {
+        type            wedge;
+    }
+    wedgeBack
+    {
+        type            wedge;
+    }
+}
+
+
+// ************************************************************************* //

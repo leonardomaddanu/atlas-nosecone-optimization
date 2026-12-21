@@ -1,0 +1,236 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2606                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    object          controlDict;
+}
+
+application     rhoPimpleFoam;
+
+startFrom       latestTime;
+
+startTime       3000;
+
+stopAt          endTime;
+
+endTime         6500;
+
+deltaT          1;
+
+writeControl    timeStep;
+
+writeInterval   500;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  8;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+functions
+{
+    solverInfo
+    {
+        type            solverInfo;
+        libs            ( utilityFunctionObjects );
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        fields          ( U p h k omega );
+        writeResidualFields no;
+    }
+    MachNo
+    {
+        type            MachNo;
+        libs            ( fieldFunctionObjects );
+        result          Ma;
+        executeControl  timeStep;
+        executeInterval 10;
+        writeControl    writeTime;
+    }
+    pressureCoeff
+    {
+        type            pressure;
+        libs            ( fieldFunctionObjects );
+        mode            staticCoeff;
+        result          Cp;
+        p               p;
+        U               U;
+        rho             rho;
+        rhoInf          1.2248;
+        pInf            101325;
+        UInf            ( 238.2 0 0 );
+        executeControl  writeTime;
+        writeControl    writeTime;
+    }
+    forceCoeffsNoseBody
+    {
+        type            forceCoeffs;
+        libs            ( forces );
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             true;
+        writeFields     false;
+        patches         ( nosecone body );
+        rho             rho;
+        rhoInf          1.2248;
+        pRef            101325;
+        CofR            ( 0 0 0 );
+        liftDir         ( 0 1 0 );
+        dragDir         ( 1 0 0 );
+        pitchAxis       ( 0 0 1 );
+        magUInf         238.2;
+        lRef            0.15;
+        Aref            5.62444e-05;
+    }
+    forceCoeffsNosecone
+    {
+        type            forceCoeffs;
+        libs            ( forces );
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+        writeFields     false;
+        patches         ( nosecone );
+        rho             rho;
+        rhoInf          1.2248;
+        pRef            101325;
+        CofR            ( 0 0 0 );
+        liftDir         ( 0 1 0 );
+        dragDir         ( 1 0 0 );
+        pitchAxis       ( 0 0 1 );
+        magUInf         238.2;
+        lRef            0.15;
+        Aref            5.62444e-05;
+    }
+    forceCoeffsBody
+    {
+        type            forceCoeffs;
+        libs            ( forces );
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    timeStep;
+        writeInterval   1;
+        log             false;
+        writeFields     false;
+        patches         ( body );
+        rho             rho;
+        rhoInf          1.2248;
+        pRef            101325;
+        CofR            ( 0 0 0 );
+        liftDir         ( 0 1 0 );
+        dragDir         ( 1 0 0 );
+        pitchAxis       ( 0 0 1 );
+        magUInf         238.2;
+        lRef            0.15;
+        Aref            5.62444e-05;
+    }
+    yPlus
+    {
+        type            yPlus;
+        libs            ( fieldFunctionObjects );
+        executeControl  timeStep;
+        executeInterval 50;
+        writeControl    writeTime;
+        log             true;
+    }
+    wallShearStress
+    {
+        type            wallShearStress;
+        libs            ( fieldFunctionObjects );
+        patches         ( nosecone body );
+        executeControl  writeTime;
+        writeControl    writeTime;
+        log             false;
+    }
+    massFlowInlet
+    {
+        type            surfaceFieldValue;
+        libs            ( fieldFunctionObjects );
+        regionType      patch;
+        name            inlet;
+        operation       sum;
+        fields          ( phi );
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 10;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             false;
+    }
+    massFlowFarfield
+    {
+        type            surfaceFieldValue;
+        libs            ( fieldFunctionObjects );
+        regionType      patch;
+        name            farfield;
+        operation       sum;
+        fields          ( phi );
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 10;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             false;
+    }
+    massFlowOutlet
+    {
+        type            surfaceFieldValue;
+        libs            ( fieldFunctionObjects );
+        regionType      patch;
+        name            outlet;
+        operation       sum;
+        fields          ( phi );
+        writeFields     false;
+        executeControl  timeStep;
+        executeInterval 10;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             false;
+    }
+    fieldMinMax
+    {
+        type            fieldMinMax;
+        libs            ( fieldFunctionObjects );
+        mode            magnitude;
+        fields          ( p T U Ma k omega );
+        executeControl  timeStep;
+        executeInterval 10;
+        writeControl    timeStep;
+        writeInterval   10;
+        log             false;
+    }
+    contErr
+    {
+        type            div;
+        libs            ( fieldFunctionObjects );
+        field           phi;
+        executeControl  writeTime;
+        writeControl    writeTime;
+    }
+}
+
+
+// ************************************************************************* //
